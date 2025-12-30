@@ -1,0 +1,62 @@
+
+# Initial Configuration #
+
+hostname R1
+
+lin con 0
+logging syn
+exit
+
+=========================================================
+
+# L3 Routing Configuration #
+
+int gi 0/0
+des # To_CS1 #
+ip add 10.0.1.2 255.255.255.252
+no shut
+exit
+
+int gi 0/1
+des # To_ISP1 #
+ip add 103.0.0.2 255.255.255.252
+no shut
+exit
+
+router ospf 1
+network 10.0.1.2 0.0.0.0 area 0
+default-information originate
+exit
+
+ip route 0.0.0.0 0.0.0.0 103.0.0.1
+
+=========================================================
+
+ # NAT Configuration #
+ 
+ ip access-list extended NAT_3000_to_3007
+ permit ip 192.168.0.0 0.0.63.255 any 
+ exit
+ 
+ ip nat inside source list NAT_3000_to_3007 interface gi 0/1 overload
+ 
+ int gi 0/1
+ ip nat outside
+ exit
+ 
+ int gi 0/0
+ ip nat inside
+ exit
+ 
+ ========================================================
+ 
+ # OSPF timer Configuration #
+ 
+ int gi 0/0
+ ip ospf hello-interval 1
+ ip ospf dead-interval 3
+ exit
+ 
+ ========================================================
+
+ 

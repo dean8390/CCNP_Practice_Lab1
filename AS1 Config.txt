@@ -1,0 +1,60 @@
+
+# Initial Configuration #
+
+hostname AS1
+
+lin con 0
+logging syn
+exit
+
+=========================================================
+
+# Port Channel Configuration #
+
+int ran eth 0/0-1
+shutdown
+channel-group 1 mode passive
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 999
+no shutdown
+exit
+
+int ran eth 0/2-3
+shutdown
+channel-group 4 mode passive
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 995
+no shutdown
+exit
+
+int eth 1/0
+des # To_VPC1 #
+switchport host
+switchport access vlan 3000
+no shutdown
+exit
+
+int po 1
+des # To_CS1 #
+exit
+
+int po 4
+des # To_CS2 #
+exit
+
+=========================================================
+
+# VTP & MST Configuration # 
+
+vtp domain CCNP_Practice
+vtp version 3
+vtp password CCNP_Practice hidden
+vtp mode client mst
+
+spanning-tree mode mst
+
+=========================================================

@@ -1,0 +1,268 @@
+
+# Initial Configuration #
+
+hostname CS1
+
+lin con 0
+logging syn
+exit
+
+=========================================================
+
+# Vlan Configuration #
+
+vlan 3000
+name IT_Team
+vlan 3001
+name HR
+vlan 3002
+name Finance
+vlan 3003
+name Sale
+vlan 3004
+name Operation_Team
+vlan 3005
+name Marketing
+vlan 3006
+name Customer_Support
+vlan 3007
+name Procurement
+exit
+
+=========================================================
+
+# Port Channel Configuration #
+
+int ran eth 0/2-3
+shutdown
+channel-group 1 mode active
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 999
+no shutdown
+exit
+
+int ran eth 1/0-1
+shutdown
+channel-group 3 mode active
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 998
+no shutdown
+exit
+
+int ran eth 0/0-1
+shutdown
+channel-group 5 mode active
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 997
+no shutdown
+exit
+
+int ran eth 1/2-3
+shutdown
+channel-group 7 mode active
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 991
+no shutdown
+exit
+
+int ran eth 2/0-1
+shutdown
+channel-group 10 mode active
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 992
+no shutdown
+exit
+
+int po 1
+des # To_AS1 #
+exit
+
+int po 3
+des # To_AS2 #
+exit
+
+int po 5
+des # To_CS2 #
+exit
+
+int po 7
+des # To_AS3 #
+exit
+
+int po 8
+des # To_AS4 #
+exit
+
+========================================================
+
+# VTP & MST Configuration #
+
+vtp domain CCNP_Practice
+vtp version 3
+vtp password CCNP_Practice hidden
+vtp mode server
+exit
+vtp primary
+
+spanning-tree mst configuration
+name CCNP_Practice
+revision 1
+instance 1 vlan 3000,3001,3002,3003
+instance 2 vlan 3004,3005,3006,3007
+exit
+
+vtp mode server mst
+exit
+vtp primary mst
+
+spanning-tree mode mst
+
+spanning-tree mst 1 root primary
+spanning-tree mst 2 root secondary
+
+==========================================================
+# Intervlan Routing Configuration #
+
+ip routing
+
+int vlan 3000
+ip address 192.168.30.252 255.255.255.0
+
+standby version 2
+standby 3000 ip 192.168.30.254
+standby 3000 priority 200
+standby 3000 preempt
+standby 3000 authentication md5 key-string CCNP_Practice
+standby 3000 timers 1 2
+standby 3000 track 1 decrement 150
+no shutdown
+exit
+
+int vlan 3001
+ip address 192.168.31.252 255.255.255.0
+standby version 2
+standby 3001 ip 192.168.31.254
+standby 3001 priority 200
+standby 3001 preempt
+standby 3001 authentication md5 key-string CCNP_Practice
+standby 3001 timers 1 2
+standby 3001 track 1 decrement 150
+no shutdown
+exit
+
+int vlan 3002
+ip address 192.168.32.252 255.255.255.0
+standby version 2
+standby 3002 ip 192.168.32.254
+standby 3002 priority 200
+standby 3002 preempt
+standby 3002 authentication md5 key-string CCNP_Practice
+standby 3002 timers 1 2
+standby 3002 track 1 decrement 150
+no shutdown
+exit
+
+int vlan 3003
+ip address 192.168.33.252 255.255.255.0
+standby version 2
+standby 3003 ip 192.168.33.254
+standby 3003 priority 200
+standby 3003 preempt
+standby 3003 authentication md5 key-string CCNP_Practice
+standby 3003 timers 1 2
+standby 3003 track 1 decrement 150
+no shutdown
+exit
+
+int vlan 3004
+ip address 192.168.34.252 255.255.255.0
+standby version 2
+standby 3004 ip 192.168.34.254
+standby 3004 preempt
+standby 3004 authentication md5 key-string CCNP_Practice
+standby 3004 timers 1 2
+no shutdown
+exit
+
+int vlan 3005
+ip address 192.168.35.252 255.255.255.0
+standby version 2
+standby 3005 ip 192.168.35.254
+standby 3005 preempt
+standby 3005 authentication md5 key-string CCNP_Practice
+standby 3005 timers 1 2
+no shutdown
+exit
+
+int vlan 3006
+ip address 192.168.36.252 255.255.255.0
+standby version 2
+standby 3006 ip 192.168.36.254
+standby 3006 preempt
+standby 3006 authentication md5 key-string CCNP_Practice
+standby 3006 timers 1 2
+no shutdown
+exit
+
+int vlan 3007
+ip address 192.168.37.252 255.255.255.0
+standby version 2
+standby 3007 ip 192.168.37.254
+standby 3007 preempt
+standby 3007 authentication md5 key-string CCNP_Practice
+standby 3007 timers 1 2
+no shutdown
+exit
+
+=========================================================
+
+Track and IP SLA configuration
+
+ip sla 1
+icmp-echo 8.8.8.8
+frequency 5
+threshold 300
+timeout 800
+exit
+
+ip sla schedule 1 start-time now life forever
+
+track 1 ip sla 1
+delay up 1 down 1
+exit
+
+=========================================================
+ 
+L3 Routing Configuration
+
+int eth 2/2
+des # To_R1 #
+no sw
+ip add 10.0.1.1 255.255.255.252
+no shut
+exit
+
+router ospf 1
+network 10.0.1.1 0.0.0.0 area 0
+network 192.168.0.0 0.0.63.255 area 0
+exit
+
+=========================================================
+
+ # DHCP Relay Agent Configuration #
+ 
+ int range vlan 3000-3007
+ ip helper-address 192.168.35.100
+ exit
+ 
+ =========================================================

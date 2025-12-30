@@ -1,0 +1,60 @@
+
+# Initial Configuration #
+
+hostname AS3
+
+lin con 0
+logging syn
+exit
+
+=========================================================
+
+# Port Channel Configuration #
+
+int ran eth 0/0-1
+shutdown
+channel-group 7 mode passive
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 991
+no shutdown
+exit
+
+int ran eth 0/2-3
+shutdown
+channel-group 10 mode passive
+switch tr en do
+sw mo tr
+sw tr al vl 3000-3007
+sw tr na vl 992
+no shutdown
+exit
+
+int eth 1/0
+des # To_Server1 #
+switchport host
+switchport access vlan 3005
+no shutdown
+exit
+
+int po 7
+des # To_CS1 #
+exit
+
+int po 10
+des # To_CS2 #
+exit
+
+=========================================================
+
+# VTP & MST Configuration # 
+
+vtp domain CCNP_Practice
+vtp version 3
+vtp password CCNP_Practice hidden
+vtp mode client mst
+
+spanning-tree mode mst
+
+=========================================================

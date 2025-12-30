@@ -1,0 +1,85 @@
+
+
+# Initial Configuration #
+
+hostname Server1
+
+lin con 0
+logging syn
+exit
+
+=========================================================
+
+ # L3 Routing Configuration #
+
+int gi 0/0
+des # To_AS3 #
+ip add 192.168.35.100 255.255.255.0
+no shut
+exit
+
+=========================================================
+
+ # DHCP_Server Configuration #
+ 
+ip dhcp pool vlan_3000
+network 192.168.30.0 255.255.255.0
+default-router 192.168.30.254
+dns-server 192.168.30.254
+exit
+
+ip dhcp pool vlan_3001
+network 192.168.31.0 255.255.255.0
+default-router 192.168.31.254
+dns-server 192.168.31.254
+exit
+
+ip dhcp pool vlan_3002
+network 192.168.32.0 255.255.255.0
+default-router 192.168.32.254
+dns-server 192.168.32.254
+exit
+
+ip dhcp pool vlan_3003
+network 192.168.33.0 255.255.255.0
+default-router 192.168.33.254
+dns-server 192.168.33.254
+exit
+
+ip dhcp pool vlan_3004
+network 192.168.34.0 255.255.255.0
+default-router 192.168.34.254
+dns-server 192.168.34.254
+exit
+
+ip dhcp pool vlan_3005
+network 192.168.35.0 255.255.255.0
+default-router 192.168.35.254
+dns-server 192.168.35.254
+exit
+
+ip dhcp pool vlan_3006
+network 192.168.36.0 255.255.255.0
+default-router 192.168.36.254
+dns-server 192.168.36.254
+exit
+
+ip dhcp pool vlan_3007
+network 192.168.37.0 255.255.255.0
+default-router 192.168.37.254
+dns-server 192.168.37.254
+exit
+
+ip dhcp excluded-address 192.168.30.252 192.168.30.254
+ip dhcp excluded-address 192.168.30.100
+ip dhcp excluded-address 192.168.31.252 192.168.31.254
+ip dhcp excluded-address 192.168.32.252 192.168.32.254
+ip dhcp excluded-address 192.168.33.252 192.168.33.254
+ip dhcp excluded-address 192.168.34.252 192.168.34.254
+ip dhcp excluded-address 192.168.35.252 192.168.35.254
+ip dhcp excluded-address 192.168.36.252 192.168.36.254
+ip dhcp excluded-address 192.168.37.252 192.168.37.254
+
+ip route 0.0.0.0 0.0.0.0 192.168.35.254
+
+=======================================================
